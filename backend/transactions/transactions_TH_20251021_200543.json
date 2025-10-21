@@ -1,0 +1,14 @@
+{
+  "filename": "transactions_TH_20251021_200543.txt",
+  "filepath": "transactions/transactions_TH_20251021_200543.txt",
+  "tenant_code": "TH",
+  "scenario": "NEG",
+  "scenario_text": "negative",
+  "rule_codes": [
+    "AML-TRX-ALL-ALL-D-D04-FTR"
+  ],
+  "transaction_date": "2025-10-21",
+  "generated_at": "2025-10-21T20:05:49.350295",
+  "record_count": 6,
+  "size_bytes": 3642
+}

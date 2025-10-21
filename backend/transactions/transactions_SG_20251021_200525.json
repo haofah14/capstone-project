@@ -1,0 +1,15 @@
+{
+  "filename": "transactions_SG_20251021_200525.txt",
+  "filepath": "transactions/transactions_SG_20251021_200525.txt",
+  "tenant_code": "SG",
+  "scenario": "NEG",
+  "scenario_text": "negative",
+  "rule_codes": [
+    "AML-TRX-ALL-ALL-A-A01-FTR",
+    "AML-ATM-ALL-ALL-C-C03-FTR"
+  ],
+  "transaction_date": "2025-10-21",
+  "generated_at": "2025-10-21T20:05:30.871095",
+  "record_count": 4,
+  "size_bytes": 2438
+}

@@ -1,0 +1,16 @@
+<mat-toolbar color="primary">
+  <span>Dashboard</span>
+  <span style="flex:1 1 auto"></span>
+  <button mat-button [routerLink]="['/main/form']" aria-label="Input form">
+    <mat-icon>gesture</mat-icon>
+    <span class="nav-label">Input</span>
+  </button>
+  <button mat-button [routerLink]="['/main/exports']" aria-label="Exports">
+    <mat-icon>list_alt</mat-icon>
+    <span class="nav-label">Exports</span>
+  </button>
+</mat-toolbar>
+
+<div style="padding:16px">
+  <router-outlet></router-outlet>
+</div>

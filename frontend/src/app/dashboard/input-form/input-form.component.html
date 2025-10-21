@@ -1,0 +1,173 @@
+<mat-card class="form-container">
+  <mat-card-header>
+    <mat-card-title>Test Data Configuration</mat-card-title>
+    <mat-card-subtitle>Configure parameters for mock data generation</mat-card-subtitle>
+  </mat-card-header>
+
+  <mat-card-content>
+    <div *ngIf="loading" class="loading-overlay">
+      <mat-spinner diameter="48"></mat-spinner>
+    </div>
+
+    <div *ngIf="error" class="error-banner">
+      <span class="error-text">{{ error }}</span>
+      <button mat-button color="accent" (click)="retryLoad()">Retry</button>
+    </div>
+    <form [formGroup]="testDataForm" (ngSubmit)="onSubmit()" class="test-data-form">
+      
+      <!-- Tenant Code Dropdown -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Tenant Code</mat-label>
+        <mat-select formControlName="tenantCode" required>
+          <ng-container *ngIf="tenants && tenants.length; else tenantsLoading">
+            <mat-option *ngFor="let tenant of tenants" [value]="tenant.code">
+              {{ tenant.code }} - {{ tenant.name }}
+            </mat-option>
+          </ng-container>
+        </mat-select>
+        <mat-error *ngIf="testDataForm.get('tenantCode')?.hasError('required')">
+          Tenant Code is required
+        </mat-error>
+      </mat-form-field>
+      <ng-template #tenantsLoading>
+        <div class="simple-loading">
+          <mat-spinner diameter="24" *ngIf="loadingTenants"></mat-spinner>
+          <span class="loading-label" *ngIf="loadingTenants">Loading tenants...</span>
+          <span class="loading-label" *ngIf="!loadingTenants">No tenants found</span>
+        </div>
+      </ng-template>
+
+      <!-- Transaction Date Picker -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Transaction Date</mat-label>
+        <input matInput [matDatepicker]="picker" formControlName="transactionDate" required>
+        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+        <mat-error *ngIf="testDataForm.get('transactionDate')?.hasError('required')">
+          Transaction Date is required
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Scenario Dropdown -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Scenario</mat-label>
+        <mat-select formControlName="scenario" required>
+          <mat-select-trigger>
+            {{ getScenarioName(testDataForm.get('scenario')?.value) }}
+          </mat-select-trigger>
+          <mat-option *ngFor="let scenario of scenarios" [value]="scenario.id">
+            <div class="scenario-option">
+              <span class="scenario-name">{{ scenario.name }}</span>
+              <span class="scenario-description">{{ scenario.description }}</span>
+            </div>
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="testDataForm.get('scenario')?.hasError('required')">
+          Scenario is required
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Rulesets Checkbox List with Dividers -->
+      <div class="rulesets-section">
+        <h3 class="section-title">Select Rulesets</h3>
+        <p class="section-subtitle">Choose the rulesets that will be applied to generate mock data</p>
+        
+        <div class="rulesets-container">
+          <div *ngIf="!testDataForm.get('tenantCode')?.value" class="tenant-required">
+            Please select a tenant to view available rulesets.
+          </div>
+          <div *ngIf="testDataForm.get('tenantCode')?.value">
+            <div *ngIf="loadingRules && (!rulesets || rulesets.length === 0)" class="simple-loading">
+              <mat-spinner diameter="24"></mat-spinner>
+              <span class="loading-label" >Loading rules...</span>
+            </div>
+            <div *ngFor="let category of getCategories(); let isLast = last" class="category-section">
+            <h4 class="category-title">{{ category }}</h4>
+            
+            <div class="rulesets-list">
+              <div *ngFor="let ruleset of getRulesetsByCategory()[category]; trackBy: trackByRuleset" class="ruleset-item">
+                <mat-checkbox
+                  [checked]="isRulesetSelected(ruleset.id)"
+                  (change)="onRulesetChange(ruleset.id, $event.checked)"
+                  class="ruleset-checkbox">
+                  <div class="ruleset-content">
+                    <span class="ruleset-name">{{ ruleset.name }}</span>
+                    <span class="ruleset-description">{{ ruleset.description }}</span>
+                  </div>
+                </mat-checkbox>
+              </div>
+            </div>
+          </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Selected Rulesets Summary -->
+      <div class="selected-summary" *ngIf="getSelectedRulesets().length > 0">
+        <h4>Selected Rulesets ({{ getSelectedRulesets().length }})</h4>
+        <div class="selected-chips">
+          <span *ngFor="let rulesetId of getSelectedRulesets()" class="selected-chip">
+            {{ getRulesetName(rulesetId) }}
+          </span>
+        </div>
+      </div>
+
+    </form>
+  </mat-card-content>
+
+  <mat-card-actions align="end" class="form-actions">
+    <button mat-button type="button" (click)="onReset()" class="reset-button">
+      Reset
+    </button>
+    <button mat-raised-button 
+            color="primary" 
+            type="submit" 
+            (click)="onSubmit()"
+            [disabled]="!testDataForm.valid || generating"
+            class="submit-button">
+      <mat-spinner *ngIf="generating" diameter="18"></mat-spinner>
+      <span *ngIf="!generating">Generate Mock Data</span>
+      <span *ngIf="generating">Generating...</span>
+    </button>
+  </mat-card-actions>
+</mat-card>
+
+<!-- Generation result -->
+<div *ngIf="generateResult" class="generation-result">
+  <h3>Result</h3>
+  <p>{{ generateResult.message }}</p>
+  <p *ngIf="generateResult.export_file">
+    <button mat-stroked-button color="primary" (click)="downloadExportFile()" [disabled]="downloading">
+      <mat-spinner *ngIf="downloading" diameter="18"></mat-spinner>
+      <span *ngIf="!downloading">Download export file</span>
+    </button>
+    <span class="download-error" *ngIf="downloadError">{{ downloadError }}</span>
+    <button mat-button color="accent" (click)="goToExports()" class="go-exports-btn">
+      Go to Exports
+    </button>
+  </p>
+
+  <h4>Transactions</h4>
+  <div class="transactions-list">
+    <table class="transactions-table">
+      <thead>
+        <tr>
+          <th>Ref</th>
+          <th>Date</th>
+          <th>Rule</th>
+          <th>Amount</th>
+          <th>Currency</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let tx of generateResult.transactions">
+          <td>{{ tx.transaction_ref }}</td>
+          <td>{{ tx.transaction_date }}</td>
+          <td>{{ tx.rule_code }}</td>
+          <td>{{ tx.amount | number }}</td>
+          <td>{{ tx.currency_code }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

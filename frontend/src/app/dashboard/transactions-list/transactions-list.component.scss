@@ -1,0 +1,71 @@
+.transactions-list-card {
+  margin: 1.25rem;
+}
+
+.card-body {
+  /* give more room between card edges and content */
+  padding: 1.25rem 1.5rem;
+}
+
+.centered {
+  display: flex;
+  justify-content: center;
+  padding: 1rem 0;
+}
+
+.no-exports {
+  padding: 1rem;
+  color: rgba(0,0,0,0.6);
+}
+
+.error {
+  color: #b71c1c;
+  padding: 1rem 0;
+}
+
+table.mat-elevation-z2 {
+  width: 100%;
+  /* small gap above and below table */
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+/* add more padding for table cells to give visual breathing room */
+table.mat-elevation-z2 th.mat-header-cell,
+table.mat-elevation-z2 td.mat-cell {
+  padding: 12px 18px;
+}
+
+/* subtle separators between rows */
+table.mat-elevation-z2 tr.mat-row {
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+
+table.mat-elevation-z2 tr.mat-row:last-child {
+  border-bottom: none;
+}
+
+.filename-cell {
+  display: flex;
+  flex-direction: column;
+}
+
+.filename-text {
+  font-weight: 600;
+}
+
+.rule-chips {
+  margin-top: 0.25rem;
+}
+
+mat-chip-list mat-chip {
+  margin-right: 4px;
+}
+
+/* action button consistency */
+.action-btn {
+  min-width: 40px;
+  height: 36px;
+  width: 36px;
+  margin-right: 8px;
+}
