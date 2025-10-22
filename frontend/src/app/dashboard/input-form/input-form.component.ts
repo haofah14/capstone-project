@@ -136,6 +136,16 @@ export class InputFormComponent implements OnInit, OnDestroy {
           return { ...r, category };
         });
 
+        // Reset any previously-selected rulesets when tenant changes so stale IDs
+        // (from a different tenant) don't remain selected as unknown rulesets.
+        // Keep an empty array to represent no selection.
+        try {
+          this.testDataForm.patchValue({ selectedRulesets: [] });
+        } catch (e) {
+          // swallow if form isn't ready for some reason
+          console.warn('Could not clear selectedRulesets on tenant change', e);
+        }
+
         this.loadingRules = false;
         this.cdr.detectChanges();
       },
